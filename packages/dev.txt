@@ -1,0 +1,12 @@
+# Terminal and development. Language runtimes come from mise
+# (~/.config/mise/config.toml), not from here.
+neovim
+mise
+starship
+bat
+eza
+fd
+fastfetch
+superfile
+openai-codex
+nodejs              # review: mise already provides node 22

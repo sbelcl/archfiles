@@ -1,0 +1,8 @@
+# systemd system units to enable (not started immediately).
+NetworkManager.service
+bluetooth.service
+power-profiles-daemon.service
+systemd-timesyncd.service
+snapper-timeline.timer
+snapper-cleanup.timer
+hyprland-autologin.service   # from etc/, boots straight into Hyprland on tty1

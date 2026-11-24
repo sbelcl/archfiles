@@ -1,0 +1,101 @@
+# Portable Noctalia settings. Loaded before the GUI's own overrides in
+# ~/.local/state/noctalia/settings.toml (not tracked: it also holds
+# per-monitor layout and wallpaper history).
+#
+# Changed something in the GUI you want to keep? Compare:
+#   noctalia config export merged | diff - <(cat ~/.config/noctalia/*.toml)
+# and copy the keys you care about into this file.
+
+[theme]
+source = "builtin"
+builtin = "Gruvbox"
+mode = "dark"
+wallpaper_scheme = "m3-content"
+
+[wallpaper]
+directory_dark = "/home/imnos/Slike/Wallpapers"
+directory_light = "/home/imnos/Slike/Wallpapers"
+
+[bar.default]
+capsule = true
+
+[location]
+auto_locate = true
+
+[nightlight]
+enabled = true
+temperature_night = 4500
+
+[shell.animation]
+enabled = false
+
+[widget.media]
+enabled = false
+
+# Session menu: logout hidden, the rest numbered 1-5.
+[[shell.session.actions]]
+action = "lock"
+countdown_seconds = 0.0
+enabled = true
+shortcut = "1"
+variant = "default"
+
+[[shell.session.actions]]
+action = "logout"
+countdown_seconds = 0.0
+enabled = false
+shortcut = "2"
+variant = "default"
+
+[[shell.session.actions]]
+action = "lock_and_suspend"
+countdown_seconds = 0.0
+enabled = true
+shortcut = "3"
+variant = "default"
+
+[[shell.session.actions]]
+action = "reboot"
+countdown_seconds = 0.0
+enabled = true
+shortcut = "4"
+variant = "default"
+
+[[shell.session.actions]]
+action = "shutdown"
+countdown_seconds = 0.0
+enabled = true
+shortcut = "5"
+variant = "destructive"
+
+# Colourize icons everywhere.
+[audio]
+colorize_icons = true
+
+[dock]
+colorize_icons = true
+
+[notification]
+colorize_icons = true
+
+[shell]
+polkit_colorize_icons = true
+screen_time_colorize_icons = true
+
+[shell.launcher]
+colorize_icons = true
+
+[shell.window_switcher]
+colorize_icons = true
+
+[widget.active_window]
+colorize_icons = true
+
+[widget.taskbar]
+colorize_icons = true
+
+[widget.tray]
+colorize_icons = true
+
+[widget.workspaces]
+colorize_icons = true

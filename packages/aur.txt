@@ -1,0 +1,6 @@
+# AUR packages (installed with paru)
+google-chrome
+paru                # AUR helper itself (install.sh bootstraps it)
+herdr
+localsend-bin
+upscayl

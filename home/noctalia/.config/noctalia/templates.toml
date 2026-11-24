@@ -1,0 +1,17 @@
+# Which apps Noctalia writes its colour theme into.
+[theme.templates]
+enable_builtin_templates = true
+builtin_ids = ["gtk3", "gtk4", "hyprland", "kitty", "qt", "starship"]
+community_ids = [
+    "claude-code",
+    "codex",
+    "discord",
+    "telegram",
+    "gimp",
+    "inkscape",
+    "neovim",
+    "obsidian",
+    "fastfetch",
+    "bat",
+    "herdr",
+]

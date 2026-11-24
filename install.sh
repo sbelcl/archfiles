@@ -1,0 +1,232 @@
+#!/usr/bin/env bash
+# Bootstrap / apply this repo to an Arch install.
+#
+#   ./install.sh [--dry-run] [step...]
+#
+# Steps (default: all, in this order):
+#   packages  install paru (if missing) and every package list
+#   etc       copy etc/ (+ hosts/<host>/etc/) into /etc and apply system tweaks
+#   home      symlink home/* into ~ with GNU stow
+#   services  enable the units in services/*.txt
+#   status    show drift: unlisted packages, changed /etc files, broken links
+#
+# Safe to run again: packages use --needed, existing files are backed up
+# before being replaced, enabled services are skipped.
+
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HOST="${ARCHFILES_HOST:-$(cat /etc/hostname 2>/dev/null || echo unknown)}"
+HOSTDIR="$REPO/hosts/$HOST"
+BACKUP="$HOME/.local/state/archfiles/backup/$(date +%Y%m%d-%H%M%S)"
+DRY=0
+
+# --- helpers ----------------------------------------------------------------
+
+info() { printf '\033[1;34m::\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
+
+# Run a command, or only print it with --dry-run.
+run() {
+  if (( DRY )); then
+    printf '   [dry-run] %s\n' "$*"
+  else
+    "$@"
+  fi
+}
+
+# Print a list file without comments and blank lines.
+read_list() {
+  [[ -f $1 ]] || return 0
+  sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$1"
+}
+
+package_lists() {
+  ls "$REPO"/packages/*.txt
+  [[ -f $HOSTDIR/packages.txt ]] && echo "$HOSTDIR/packages.txt"
+  return 0
+}
+
+# Files under etc/ and hosts/<host>/etc/, as "source<TAB>/etc/target".
+etc_files() {
+  local root
+  for root in "$REPO/etc" "$HOSTDIR/etc"; do
+    [[ -d $root ]] || continue
+    (cd "$root" && find . -type f -printf '%P\n') | while read -r rel; do
+      printf '%s\t/etc/%s\n' "$root/$rel" "$rel"
+    done
+  done
+}
+
+# --- steps ------------------------------------------------------------------
+
+step_packages() {
+  info "Packages"
+  if ! command -v paru >/dev/null; then
+    info "Installing paru"
+    run sudo pacman -S --needed --noconfirm base-devel git
+    if (( DRY )); then
+      run makepkg -si  # in a fresh clone of https://aur.archlinux.org/paru-bin.git
+    else
+      local tmp
+      tmp="$(mktemp -d)"
+      git clone https://aur.archlinux.org/paru-bin.git "$tmp/paru-bin"
+      (cd "$tmp/paru-bin" && makepkg -si --noconfirm)
+      rm -rf "$tmp"
+    fi
+  fi
+  local pkgs
+  pkgs="$(package_lists | xargs cat | sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' | sort -u)"
+  info "$(wc -l <<<"$pkgs") packages listed (host: $HOST)"
+  run paru -S --needed $pkgs
+}
+
+step_etc() {
+  info "System files (/etc)"
+  local src dst changed_initramfs=0 changed_units=0
+
+  while IFS=$'\t' read -r src dst; do
+    if cmp -s "$src" "$dst" 2>/dev/null; then
+      continue
+    fi
+    info "update $dst"
+    if [[ -e $dst && ! -e $dst.archfiles.bak ]]; then
+      run sudo cp -a "$dst" "$dst.archfiles.bak"
+    fi
+    run sudo install -D -m 644 "$src" "$dst"
+    case $dst in
+      /etc/mkinitcpio* | /etc/kernel/cmdline | /etc/plymouth/*) changed_initramfs=1 ;;
+      /etc/systemd/*) changed_units=1 ;;
+    esac
+  done < <(etc_files)
+
+  # Tweaks to package-owned files that have no drop-in directory.
+  if grep -q '^#Color$' /etc/pacman.conf; then
+    info "pacman.conf: enable Color"
+    run sudo sed -i 's/^#Color$/Color/' /etc/pacman.conf
+  fi
+
+  local locale
+  for locale in "sl_SI.UTF-8 UTF-8"; do
+    if ! grep -q "^${locale}" /etc/locale.gen; then
+      info "locale.gen: enable $locale"
+      run sudo sed -i "s/^#${locale}/${locale}/" /etc/locale.gen
+      run sudo locale-gen
+    fi
+  done
+
+  if ! grep -q '^KEYMAP=slovene$' /etc/vconsole.conf 2>/dev/null; then
+    info "Keyboard: Slovenian console + X11 layout"
+    run sudo localectl set-keymap slovene
+    run sudo localectl set-x11-keymap si pc105 "" terminate:ctrl_alt_bksp
+    changed_initramfs=1
+  fi
+
+  # Snapper configs use the stock template; create them if missing.
+  if [[ $(findmnt -no FSTYPE /) == btrfs ]] && command -v snapper >/dev/null; then
+    local name path
+    for name in root:/ home:/home; do
+      path=${name#*:} name=${name%%:*}
+      if [[ ! -f /etc/snapper/configs/$name ]]; then
+        info "snapper: create config '$name' for $path"
+        run sudo snapper -c "$name" create-config "$path"
+      fi
+    done
+  fi
+
+  (( changed_units )) && run sudo systemctl daemon-reload
+  if (( changed_initramfs )); then
+    info "Rebuilding initramfs/UKI"
+    run sudo mkinitcpio -P
+  fi
+  return 0
+}
+
+step_home() {
+  info "Home (stow, host: $HOST)"
+  if ! command -v stow >/dev/null && (( ! DRY )); then
+    warn "stow is not installed: run '$0 packages' first"
+    return 1
+  fi
+
+  local pkg rel target
+  for pkg in "$REPO"/home/*/; do
+    pkg="$(basename "$pkg")"
+    # Move real files out of the way so stow can link (stow refuses to overwrite).
+    while read -r rel; do
+      target="$HOME/$rel"
+      [[ $(readlink -f "$target") == "$REPO/home/$pkg/$rel" ]] && continue
+      if [[ -e $target || -L $target ]]; then
+        info "backup ~/$rel -> $BACKUP/$rel"
+        (( DRY )) || mkdir -p "$(dirname "$BACKUP/$rel")"
+        run mv "$target" "$BACKUP/$rel"
+      fi
+      info "link ~/$rel"
+    done < <(cd "$REPO/home/$pkg" && find . -type f -printf '%P\n')
+    # --no-folding: link files, never whole directories, so files that apps
+    # generate next to ours (e.g. hypr/noctalia.lua) stay out of the repo.
+    run stow --no-folding -d "$REPO/home" -t "$HOME" -R "$pkg"
+  done
+}
+
+step_services() {
+  info "Services"
+  local unit
+  while read -r unit; do
+    if systemctl is-enabled -q "$unit" 2>/dev/null; then continue; fi
+    info "enable $unit"
+    run sudo systemctl enable "$unit"
+  done < <(read_list "$REPO/services/system.txt"; read_list "$HOSTDIR/services.txt")
+
+  while read -r unit; do
+    if systemctl --user is-enabled -q "$unit" 2>/dev/null; then continue; fi
+    info "enable --user $unit"
+    run systemctl --user enable "$unit"
+  done < <(read_list "$REPO/services/user.txt")
+}
+
+step_status() {
+  local listed
+  listed="$(package_lists | xargs cat | sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' | sort -u)"
+
+  info "Installed explicitly but not in any list (add or remove them):"
+  comm -23 <(pacman -Qqe | sort) <(echo "$listed") | sed 's/^/   /'
+
+  info "Listed but not installed:"
+  comm -13 <(pacman -Qq | sort) <(echo "$listed") | sed 's/^/   /'
+
+  info "/etc files that differ from the repo:"
+  local src dst
+  while IFS=$'\t' read -r src dst; do
+    cmp -s "$src" "$dst" 2>/dev/null || echo "   $dst"
+  done < <(etc_files)
+
+  info "Home files not linked to the repo (an app may have replaced the link):"
+  local pkg rel target
+  for pkg in "$REPO"/home/*/; do
+    while read -r rel; do
+      target="$HOME/$rel"
+      if [[ ! -L $target || $(readlink -f "$target") != "$pkg$rel" ]]; then
+        echo "   ~/$rel"
+      fi
+    done < <(cd "$pkg" && find . -type f -printf '%P\n')
+  done
+}
+
+# --- main -------------------------------------------------------------------
+
+steps=()
+for arg in "$@"; do
+  case $arg in
+    -n | --dry-run) DRY=1 ;;
+    -h | --help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    packages | etc | home | services | status) steps+=("$arg") ;;
+    *) warn "unknown argument: $arg"; exit 1 ;;
+  esac
+done
+(( ${#steps[@]} )) || steps=(packages etc home services)
+
+[[ $EUID -ne 0 ]] || { warn "run as your user, not root (sudo is used where needed)"; exit 1; }
+[[ -d $HOSTDIR ]] || warn "no hosts/$HOST directory: only common settings apply"
+
+for s in "${steps[@]}"; do "step_$s"; done

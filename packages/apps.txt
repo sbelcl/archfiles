@@ -1,0 +1,10 @@
+# GUI applications
+vivaldi
+thunderbird
+telegram-desktop
+discord
+obsidian
+gimp
+inkscape
+audacity
+imagemagick

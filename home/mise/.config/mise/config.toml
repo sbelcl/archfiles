@@ -1,0 +1,9 @@
+[tools]
+claude-code = "latest"
+node = "22"
+"npm:@anthropic-ai/claude-code" = "latest"
+"npm:@openai/codex" = "latest"
+"npm:@qwen-code/qwen-code" = "latest"
+qwen = "latest"
+qwen-code = "latest"
+uv = "latest"

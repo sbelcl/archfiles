@@ -1,0 +1,19 @@
+[init]
+	defaultBranch = main
+[core]
+	editor = nvim
+[pull]
+	rebase = true
+[push]
+	autoSetupRemote = true
+[diff]
+	colorMoved = default
+[alias]
+	st = status -sb
+	lg = log --oneline --graph --decorate -20
+
+# Name/e-mail live outside the repo so it can be made public later:
+#   git config --file ~/.gitconfig.local user.name  "Your Name"
+#   git config --file ~/.gitconfig.local user.email "you@example.com"
+[include]
+	path = ~/.gitconfig.local

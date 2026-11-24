@@ -1,0 +1,26 @@
+# Hyprland session + Noctalia shell
+hyprland
+uwsm
+noctalia
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+xdg-utils
+qt5-wayland
+qt6-wayland
+cliphist
+grim
+slurp
+wev
+kitty
+ttf-jetbrains-mono-nerd
+dolphin             # SUPER+E in the default Hyprland config
+
+# Review: probably unused now that Noctalia provides launcher,
+# wallpaper, lock screen, idle and polkit. Uncomment to keep.
+# hyprlauncher      # replaced by Noctalia launcher (SUPER+Space)
+# hyprpaper         # Noctalia handles wallpaper
+# hyprlock          # not started anywhere
+# hypridle          # not started anywhere
+# hyprpolkitagent   # not started anywhere
+# polkit-kde-agent  # not started anywhere
+# sddm              # not enabled, login is hyprland-autologin.service

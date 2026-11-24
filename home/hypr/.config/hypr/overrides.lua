@@ -1,0 +1,107 @@
+-- My changes on top of /usr/share/hypr/hyprland.lua.
+-- Only put things here that differ from the shipped default.
+
+local mainMod = "SUPER"
+
+---------------------
+---- AUTOSTART ------
+---------------------
+
+hl.on("hyprland.start", function()
+  hl.exec_cmd("noctalia")
+end)
+
+---------------------
+---- LOOK & FEEL ----
+---------------------
+
+hl.config({
+  general = {
+    gaps_out    = 10,
+    border_size = 1,
+  },
+
+  decoration = {
+    inactive_opacity = 0.8,
+  },
+
+  scrolling = {
+    column_width     = 1.0,
+    focus_fit_method = 1,
+  },
+
+  misc = {
+    force_default_wallpaper = 1,
+    disable_hyprland_logo   = true,
+  },
+
+  input = {
+    kb_layout    = "si",
+    repeat_rate  = 50,
+    repeat_delay = 180,
+  },
+})
+
+------------------
+---- BINDS -------
+------------------
+
+-- Close window: SUPER+C is too easy to hit by accident, require SHIFT.
+hl.unbind(mainMod .. " + C")
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.close())
+
+-- Launcher: Noctalia instead of hyprlauncher on SUPER+R.
+hl.unbind(mainMod .. " + R")
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
+
+-- Scrolling layout controls. These only apply on workspaces using layout = "scrolling".
+hl.bind(mainMod .. " + CTRL + left", hl.dsp.layout("swapcol l"))
+hl.bind(mainMod .. " + CTRL + right", hl.dsp.layout("swapcol r"))
+hl.bind(mainMod .. " + bracketleft", hl.dsp.layout("colresize -conf"))
+hl.bind(mainMod .. " + bracketright", hl.dsp.layout("colresize +conf"))
+
+------------------------------
+---- WINDOWS & WORKSPACES ----
+------------------------------
+
+hl.workspace_rule({
+  workspace    = "3",
+  default_name = "scroll",
+  layout       = "scrolling",
+})
+
+-- Thunderbird compose/new message window
+local thunderbirdComposeMatch = {
+  class         = "org.mozilla.Thunderbird",
+  initial_title = "Sestavi:.*",
+}
+
+hl.window_rule({
+  name        = "float-thunderbird-compose",
+  match       = thunderbirdComposeMatch,
+  float       = true,
+  no_max_size = true,
+})
+
+hl.window_rule({
+  name  = "size-thunderbird-compose",
+  match = thunderbirdComposeMatch,
+  size  = { "monitor_w * 0.9", "monitor_h * 0.9" },
+})
+
+hl.window_rule({
+  name   = "center-thunderbird-compose",
+  match  = thunderbirdComposeMatch,
+  center = true,
+})
+
+-- Upscayl select-image dialog
+hl.window_rule({
+  name   = "float-upscayl-select-image",
+  match  = {
+    class         = "electron",
+    initial_title = "Select Image",
+  },
+  float  = true,
+  center = true,
+})

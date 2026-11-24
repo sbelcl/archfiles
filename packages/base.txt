@@ -1,0 +1,42 @@
+# Core system. One package per line, '#' starts a comment.
+base
+base-devel
+linux
+linux-firmware
+mkinitcpio
+efibootmgr
+sudo
+btrfs-progs
+snapper
+snap-pac            # snapshot before/after every pacman transaction
+zram-generator
+plymouth
+man-db
+nano
+git
+stow                # deploys home/ into ~
+wget
+usbutils
+smartmontools
+htop
+
+# Network
+networkmanager
+network-manager-applet
+wpa_supplicant
+wireless-regdb
+nmap
+
+# Bluetooth
+bluez
+bluez-utils
+blueman
+
+# Audio
+pipewire-pulse
+wireplumber
+playerctl
+
+# Power
+power-profiles-daemon
+brightnessctl

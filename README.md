@@ -1,0 +1,59 @@
+# archfiles
+
+Settings for my Arch Linux + Hyprland + Noctalia install. The repo holds
+**only my changes** on top of what packages ship.
+
+## Use
+
+```sh
+git clone <this repo> ~/archfiles && cd ~/archfiles
+./install.sh --dry-run      # show what would happen
+./install.sh                # packages -> etc -> home -> services
+./install.sh home           # run a single step
+./install.sh status         # drift: unlisted packages, changed /etc, broken links
+```
+
+Run it as your user; it calls `sudo` itself. It is safe to re-run.
+
+## Layout
+
+| Path | What | How it is applied |
+|---|---|---|
+| `packages/*.txt` | Curated package lists (repo + AUR) | `paru -S --needed` |
+| `etc/` | System files, mirrors `/etc` | copied with sudo, original kept as `*.archfiles.bak` |
+| `home/<app>/` | One stow package per app, mirrors `~` | symlinked by `stow --no-folding` |
+| `services/*.txt` | systemd units to enable | `systemctl enable` (not started) |
+| `hosts/<hostname>/` | Per-machine packages, services, `etc/` | added on that host only |
+
+Per-machine Hyprland settings are in `home/hypr/.config/hypr/hosts/<hostname>.lua`.
+
+## How overrides work
+
+- **Hyprland**: `hyprland.lua` loads the shipped `/usr/share/hypr/hyprland.lua`,
+  then `overrides.lua`, then `hosts/<hostname>.lua`. To change a default bind:
+  `hl.unbind("SUPER + C")` then `hl.bind(...)`. Check with
+  `Hyprland --verify-config` and `hyprctl binds`.
+  After a Hyprland upgrade, a changed upstream default can change behaviour
+  (it is not visible in `git diff`, the change is in `/usr/share`). Run
+  `Hyprland --verify-config` and watch for Hyprland's config error banner.
+- **Noctalia**: loads every `~/.config/noctalia/*.toml` (tracked), then the GUI's
+  `~/.local/state/noctalia/settings.toml` (not tracked). Changes made in the GUI
+  are not in git until copied into `home/noctalia/.config/noctalia/settings.toml`.
+- **makepkg / mkinitcpio**: drop-ins in `etc/*.conf.d/`, the package's main file stays stock.
+- **pacman.conf, locale.gen, keyboard, snapper**: no drop-in support, so
+  `install.sh` makes small idempotent edits (see `step_etc`).
+- **Neovim**: LazyVim already works this way (`lua/plugins/*.lua` override LazyVim).
+
+## Not tracked on purpose
+
+- Browser/GIMP/Obsidian/Telegram/Thunderbird/OBS profiles: runtime state, use their own sync.
+- Files Noctalia generates (themes, `hypr/noctalia.lua`, `nvim/lua/matugen.lua`, gtk/qt colours).
+- `/etc/fstab`, `/etc/hostname`: created by the installer.
+- Secrets. Git identity goes in `~/.gitconfig.local`.
+
+## Gotchas
+
+- Some apps save by replacing the file, which turns the symlink into a plain file
+  (e.g. `mimeapps.list`, `starship.toml` when Noctalia writes its palette).
+  `./install.sh status` lists them. Copy the file into the repo, then `./install.sh home`.
+- New package installed? `./install.sh status` shows it; add it to a list or remove it.

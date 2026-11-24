@@ -1,0 +1,1 @@
+root=PARTUUID=562730ea-f7fa-4240-a3cc-5d3e8fb47c87 zswap.enabled=0 rootflags=subvol=@ rw rootfstype=btrfs quiet loglevel=0 rd.udev.log_level=0 udev.log_level=0 systemd.show_status=false rd.systemd.show_status=false systemd.log_level=emerg rd.systemd.log_level=emerg vt.global_cursor_default=0
