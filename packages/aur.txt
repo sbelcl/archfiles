@@ -1,6 +1,6 @@
 # AUR packages (installed with paru)
 google-chrome
 paru                # AUR helper itself (install.sh bootstraps it)
-herdr
+herdr-bin           # prebuilt; the source package needs an unpackaged zig
 localsend-bin
 upscayl
