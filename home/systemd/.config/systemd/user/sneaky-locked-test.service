@@ -1,0 +1,16 @@
+[Unit]
+Description=Locked forward tests: Sneaky Pivot (15m, 5m) and ORB R2 (update index data, refresh reports)
+Documentation=file://%h/Projekti/tradingBot/sneaky_pivot/config/locked_trend_no_atr.yaml
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Projekti/tradingBot/sneaky_pivot
+Environment=PATH=%h/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/share/mise/shims/uv run sp locked-test --update
+# data is already updated by the step above; ORB R2 reads the same parent-repo cache
+ExecStart=%h/.local/share/mise/shims/uv --directory %h/Projekti/tradingBot run python scripts/orb_locked_test.py
+# the Dukascopy feed throttles; give the download time
+TimeoutStartSec=2h
+Nice=10

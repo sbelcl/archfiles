@@ -1,2 +1,3 @@
 # systemd --user units to enable. PipeWire/WirePlumber/xdg-user-dirs are
 # enabled by their packages already.
+sneaky-locked-test.timer     # weekly tradingBot forward test (needs ~/Projekti/tradingBot)
