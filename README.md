@@ -53,6 +53,7 @@ Per-machine Hyprland settings are in `home/hypr/.config/hypr/hosts/<hostname>.lu
 
 ## Gotchas
 
+- Stow never links `.gitignore` files, so none are kept under `home/`.
 - Some apps save by replacing the file, which turns the symlink into a plain file
   (e.g. `mimeapps.list`, `starship.toml` when Noctalia writes its palette).
   `./install.sh status` lists them. Copy the file into the repo, then `./install.sh home`.

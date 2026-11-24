@@ -47,6 +47,10 @@ package_lists() {
   return 0
 }
 
+listed_packages() {
+  package_lists | xargs cat | sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' | sort -u
+}
+
 # Files under etc/ and hosts/<host>/etc/, as "source<TAB>/etc/target".
 etc_files() {
   local root
@@ -75,10 +79,16 @@ step_packages() {
       rm -rf "$tmp"
     fi
   fi
-  local pkgs
-  pkgs="$(package_lists | xargs cat | sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' | sort -u)"
-  info "$(wc -l <<<"$pkgs") packages listed (host: $HOST)"
-  run paru -S --needed $pkgs
+  # Only install what is missing; upgrading is `paru -Syu`'s job (passing
+  # installed AUR packages to paru -S would upgrade them as a side effect).
+  local missing
+  missing="$(comm -13 <(pacman -Qq | sort) <(listed_packages))"
+  if [[ -z $missing ]]; then
+    info "All listed packages are installed (host: $HOST)"
+    return 0
+  fi
+  info "Installing: $(echo $missing)"
+  run paru -S --needed $missing
 }
 
 step_etc() {
@@ -187,7 +197,7 @@ step_services() {
 
 step_status() {
   local listed
-  listed="$(package_lists | xargs cat | sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' | sort -u)"
+  listed="$(listed_packages)"
 
   info "Installed explicitly but not in any list (add or remove them):"
   comm -23 <(pacman -Qqe | sort) <(echo "$listed") | sed 's/^/   /'
