@@ -8,5 +8,6 @@ eza
 fd
 fastfetch
 superfile
+github-cli          # gh: GitHub from the terminal
 openai-codex
 nodejs              # review: mise already provides node 22
