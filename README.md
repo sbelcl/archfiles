@@ -15,6 +15,15 @@ git clone <this repo> ~/archfiles && cd ~/archfiles
 
 Run it as your user; it calls `sudo` itself. It is safe to re-run.
 
+### Updating
+
+```sh
+paru -Syu        # system + AUR packages
+mise upgrade     # dev tools from ~/.config/mise/config.toml (claude, codex, node, uv…)
+```
+
+`install.sh` never upgrades anything; it only installs what is missing.
+
 ## Layout
 
 | Path | What | How it is applied |
