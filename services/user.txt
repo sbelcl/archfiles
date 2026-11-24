@@ -1,3 +1,4 @@
 # systemd --user units to enable. PipeWire/WirePlumber/xdg-user-dirs are
 # enabled by their packages already.
 sneaky-locked-test.timer     # weekly tradingBot forward test (needs ~/Projekti/tradingBot)
+hermes-gateway.service       # Hermes Agent gateway (needs ~/.hermes, written by the Hermes installer)
