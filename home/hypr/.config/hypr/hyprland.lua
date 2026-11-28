@@ -12,19 +12,24 @@ local function exists(path)
   return f ~= nil
 end
 
--- Explicit paths instead of require(): Hyprland resolves the symlink and
--- would search the repo directory, where generated noctalia.lua doesn't live.
 dofile("/usr/share/hypr/hyprland.lua")
 
-dofile(confdir .. "overrides.lua")
+-- Hyprland resolves the symlink to this file and would search the repo
+-- directory for modules. Search ~/.config/hypr instead, where the generated
+-- noctalia.lua lives.
+package.path = confdir .. "?.lua;" .. package.path
+
+require("overrides")
 
 local hostfile = io.open("/etc/hostname", "r")
 local host = hostfile and hostfile:read("*l") or ""
 if hostfile then hostfile:close() end
 if host ~= "" and exists(confdir .. "hosts/" .. host .. ".lua") then
-  dofile(confdir .. "hosts/" .. host .. ".lua")
+  require("hosts." .. host)
 end
 
+-- Noctalia's theme script appends this line unless the literal text
+-- require("noctalia") is already in the file, so keep it spelled this way.
 if exists(confdir .. "noctalia.lua") then
-  dofile(confdir .. "noctalia.lua").apply_theme()
+  require("noctalia").apply_theme()
 end
