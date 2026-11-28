@@ -11,3 +11,4 @@ x-scheme-handler/webcal=org.mozilla.Thunderbird.desktop
 x-scheme-handler/webcals=org.mozilla.Thunderbird.desktop
 text/calendar=org.mozilla.Thunderbird.desktop
 application/x-extension-ics=org.mozilla.Thunderbird.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
