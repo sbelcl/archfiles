@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+#
+# OCR a screen region to the clipboard.
+#
+# slv+eng together rather than either alone: the text on this machine is
+# usually Slovenian with English technical words mixed in, and tesseract does
+# noticeably better when both are loaded than when made to guess.
+#
+set -uo pipefail
+
+region=$(slurp) || exit 0
+
+text=$(grim -g "$region" - | tesseract - - -l slv+eng 2>/dev/null)
+
+if [ -z "${text//[[:space:]]/}" ]; then
+    notify-send -u low -h boolean:transient:true "OCR" "No text found" 2>/dev/null
+    exit 0
+fi
+
+printf '%s' "$text" | wl-copy
+notify-send -u low -h boolean:transient:true "OCR" "$(printf '%s' "$text" | head -c 120)" 2>/dev/null

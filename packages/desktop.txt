@@ -11,6 +11,11 @@ cliphist
 grim
 slurp
 wev
+wl-clipboard        # wl-copy, used by ocr-region
+libnotify           # notify-send
+tesseract           # OCR for ocr-region (home/ocr)
+tesseract-data-eng
+tesseract-data-slv
 kitty
 ttf-jetbrains-mono-nerd
 dolphin             # SUPER+E in the default Hyprland config

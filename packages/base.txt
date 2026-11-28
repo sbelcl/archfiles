@@ -10,6 +10,9 @@ btrfs-progs
 snapper
 snap-pac            # snapshot before/after every pacman transaction
 zram-generator
+reflector           # weekly mirror refresh (reflector.timer)
+pacman-contrib      # paccache.timer: keep only 3 cached versions per package
+nftables            # host firewall, rules in etc/nftables.conf
 plymouth
 man-db
 nano

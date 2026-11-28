@@ -93,7 +93,7 @@ step_packages() {
 
 step_etc() {
   info "System files (/etc)"
-  local src dst changed_initramfs=0 changed_units=0
+  local src dst changed_initramfs=0 changed_units=0 changed_journald=0 changed_sysctl=0
 
   while IFS=$'\t' read -r src dst; do
     if cmp -s "$src" "$dst" 2>/dev/null; then
@@ -106,7 +106,10 @@ step_etc() {
     run sudo install -D -m 644 "$src" "$dst"
     case $dst in
       /etc/mkinitcpio* | /etc/kernel/cmdline | /etc/plymouth/*) changed_initramfs=1 ;;
+      /etc/systemd/journald.conf.d/*) changed_journald=1 ;;
       /etc/systemd/*) changed_units=1 ;;
+      /etc/sysctl.d/*) changed_sysctl=1 ;;
+      /etc/nftables.conf) warn "$dst changed: not reloaded automatically; run 'sudo systemctl restart nftables'" ;;
     esac
   done < <(etc_files)
 
@@ -145,6 +148,8 @@ step_etc() {
   fi
 
   (( changed_units )) && run sudo systemctl daemon-reload
+  (( changed_journald )) && run sudo systemctl restart systemd-journald
+  (( changed_sysctl )) && run sudo sysctl -q --system
   if (( changed_initramfs )); then
     info "Rebuilding initramfs/UKI"
     run sudo mkinitcpio -P

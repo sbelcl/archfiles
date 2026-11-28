@@ -53,6 +53,21 @@ Per-machine Hyprland settings are in `home/hypr/.config/hypr/hosts/<hostname>.lu
   `install.sh` makes small idempotent edits (see `step_etc`).
 - **Neovim**: LazyVim already works this way (`lua/plugins/*.lua` override LazyVim).
 
+## Firewall
+
+`etc/nftables.conf` drops all incoming traffic except replies, loopback, ICMP and
+LocalSend (port 53317, private networks only). It is loaded by `nftables.service`
+at boot; `install.sh` copies the file but never reloads it for you.
+
+```sh
+sudo nft -c -f /etc/nftables.conf        # syntax check
+sudo systemctl restart nftables          # apply
+sudo systemctl stop nftables             # emergency off: flushes the ruleset
+sudo nft list ruleset                    # what is active; the counters show drops
+```
+
+To expose a service, add e.g. `tcp dport 22 accept` to the input chain.
+
 ## Not tracked on purpose
 
 - Browser/GIMP/Obsidian/Telegram/Thunderbird/OBS profiles: runtime state, use their own sync.
