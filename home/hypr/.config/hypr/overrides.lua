@@ -54,6 +54,10 @@ hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.close())
 hl.unbind(mainMod .. " + R")
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 
+-- File manager: Folio (pkgbuilds/folio-omarchy) instead of Dolphin.
+hl.unbind(mainMod .. " + E")
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("folio"))
+
 -- Scrolling layout controls. These only apply on workspaces using layout = "scrolling".
 hl.bind(mainMod .. " + CTRL + left", hl.dsp.layout("swapcol l"))
 hl.bind(mainMod .. " + CTRL + right", hl.dsp.layout("swapcol r"))

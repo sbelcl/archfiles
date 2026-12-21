@@ -18,5 +18,5 @@ tesseract-data-eng
 tesseract-data-slv
 kitty
 ttf-jetbrains-mono-nerd
-dolphin             # SUPER+E in the default Hyprland config
+dolphin             # fallback file manager (SUPER+E is Folio, see overrides.lua)
 
