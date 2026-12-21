@@ -79,6 +79,7 @@ colorize_icons = true
 colorize_icons = true
 
 [shell]
+polkit_agent = true
 polkit_colorize_icons = true
 screen_time_colorize_icons = true
 
