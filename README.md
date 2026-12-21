@@ -23,12 +23,17 @@ mise upgrade     # dev tools from ~/.config/mise/config.toml (claude, codex, nod
 ```
 
 `install.sh` never upgrades anything; it only installs what is missing.
+The exception is `pkgbuilds/`: `paru -Syu` does not see those, so `install.sh packages`
+rebuilds one whenever its PKGBUILD's version differs from the installed one.
+To update one, bump `pkgver` (reset `pkgrel=1`), run `updpkgsums` in its folder,
+then `./install.sh packages`.
 
 ## Layout
 
 | Path | What | How it is applied |
 |---|---|---|
 | `packages/*.txt` | Curated package lists (repo + AUR) | `paru -S --needed` |
+| `pkgbuilds/<name>/` | Packages in no repo (e.g. Omarchy's Folio) | `makepkg -si` in a temp copy |
 | `etc/` | System files, mirrors `/etc` | copied with sudo, original kept as `*.archfiles.bak` |
 | `home/<app>/` | One stow package per app, mirrors `~` | symlinked by `stow --no-folding` |
 | `services/*.txt` | systemd units to enable | `systemctl enable` (not started) |

@@ -4,7 +4,7 @@
 #   ./install.sh [--dry-run] [step...]
 #
 # Steps (default: all, in this order):
-#   packages  install paru (if missing) and every package list
+#   packages  install paru (if missing), every package list and pkgbuilds/*
 #   etc       copy etc/ (+ hosts/<host>/etc/) into /etc and apply system tweaks
 #   home      symlink home/* into ~ with GNU stow
 #   services  enable the units in services/*.txt
@@ -51,6 +51,15 @@ listed_packages() {
   package_lists | xargs cat | sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' | sort -u
 }
 
+# Local PKGBUILDs (pkgbuilds/<name>/PKGBUILD), as "dir<TAB>pkgname<TAB>ver-rel".
+pkgbuilds() {
+  local dir
+  for dir in "$REPO"/pkgbuilds/*/; do
+    [[ -f $dir/PKGBUILD ]] || continue
+    ( source "$dir/PKGBUILD" && printf '%s\t%s\t%s-%s\n' "${dir%/}" "$pkgname" "$pkgver" "$pkgrel" )
+  done
+}
+
 # Files under etc/ and hosts/<host>/etc/, as "source<TAB>/etc/target".
 etc_files() {
   local root
@@ -85,10 +94,27 @@ step_packages() {
   missing="$(comm -13 <(pacman -Qq | sort) <(listed_packages))"
   if [[ -z $missing ]]; then
     info "All listed packages are installed (host: $HOST)"
-    return 0
+  else
+    info "Installing: $(echo $missing)"
+    run paru -S --needed $missing
   fi
-  info "Installing: $(echo $missing)"
-  run paru -S --needed $missing
+
+  # Packages that are in no repo and not (correctly) in the AUR. Built when
+  # missing or when the installed version differs from the PKGBUILD's.
+  local dir name want have tmp
+  while IFS=$'\t' read -r dir name want; do
+    have="$(pacman -Q "$name" 2>/dev/null | cut -d' ' -f2 || true)"
+    [[ $have == "$want" ]] && continue
+    info "Building $name $want from pkgbuilds/ (installed: ${have:-none})"
+    if (( DRY )); then
+      run makepkg -si  # in a temp copy of ${dir#$REPO/}
+    else
+      tmp="$(mktemp -d)"
+      cp -a "$dir"/. "$tmp"
+      (cd "$tmp" && makepkg -si)
+      rm -rf "$tmp"
+    fi
+  done < <(pkgbuilds)
 }
 
 step_etc() {
@@ -202,13 +228,20 @@ step_services() {
 
 step_status() {
   local listed
-  listed="$(listed_packages)"
+  listed="$( (listed_packages; pkgbuilds | cut -f2) | sort -u)"
 
   info "Installed explicitly but not in any list (add or remove them):"
   comm -23 <(pacman -Qqe | sort) <(echo "$listed") | sed 's/^/   /'
 
   info "Listed but not installed:"
   comm -13 <(pacman -Qq | sort) <(echo "$listed") | sed 's/^/   /'
+
+  info "pkgbuilds/ packages at a different version than their PKGBUILD:"
+  local dir name want have
+  while IFS=$'\t' read -r dir name want; do
+    have="$(pacman -Q "$name" 2>/dev/null | cut -d' ' -f2 || true)"
+    [[ -n $have && $have != "$want" ]] && echo "   $name $have (PKGBUILD: $want)"
+  done < <(pkgbuilds)
 
   info "/etc files that differ from the repo:"
   local src dst

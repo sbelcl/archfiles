@@ -105,3 +105,12 @@ hl.window_rule({
   float  = true,
   center = true,
 })
+
+-- Folio's Open/Save dialog (xdg-desktop-portal FileChooser, see
+-- ~/.config/xdg-desktop-portal/hyprland-portals.conf). It opens at 875x600.
+hl.window_rule({
+  name   = "float-folio-chooser",
+  match  = { class = "folio-chooser" },
+  float  = true,
+  center = true,
+})
