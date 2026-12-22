@@ -106,3 +106,21 @@ colorize_icons = true
 [storage]
 key_source = "file"
 key_file = "~/.local/share/noctalia-storage.key"
+
+[idle]
+behavior_order = ["lock", "screen-off", "lock-and-suspend"]
+
+[idle.behavior.lock]
+action = "lock"
+timeout = 300
+enabled = true
+
+[idle.behavior.screen-off]
+action = "screen_off"
+timeout = 600
+enabled = true
+
+[idle.behavior.lock-and-suspend]
+action = "lock_and_suspend"
+timeout = 1800
+enabled = true
