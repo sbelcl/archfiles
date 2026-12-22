@@ -8,7 +8,6 @@ xdg-desktop-portal-gtk
 xdg-utils
 qt5-wayland
 qt6-wayland
-cliphist
 grim
 slurp
 wev
@@ -20,4 +19,3 @@ tesseract-data-slv
 kitty
 ttf-jetbrains-mono-nerd
 dolphin             # fallback file manager (SUPER+E is Folio, see overrides.lua)
-

@@ -54,6 +54,13 @@ hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.close())
 hl.unbind(mainMod .. " + R")
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 
+-- Clipboard history (pick an entry to paste it) instead of toggling floating.
+hl.unbind(mainMod .. " + V")
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
+
+-- Region screenshot.
+hl.bind("Print", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
+
 -- File manager: Folio (pkgbuilds/folio-omarchy) instead of Dolphin.
 hl.unbind(mainMod .. " + E")
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("folio"))

@@ -100,3 +100,9 @@ colorize_icons = true
 
 [widget.workspaces]
 colorize_icons = true
+
+# Encrypts clipboard/notification history with a key file instead of a keyring:
+# autologin has no password to unlock a keyring with. install.sh creates the file.
+[storage]
+key_source = "file"
+key_file = "~/.local/share/noctalia-storage.key"

@@ -248,6 +248,17 @@ step_home() {
     # generate next to ours (e.g. hypr/noctalia.lua) stay out of the repo.
     run stow --no-folding -d "$(dirname "$dir")" -t "$HOME" -R "$pkg"
   done
+
+  # Per-machine key for Noctalia's clipboard/notification history ([storage] in
+  # its settings.toml): 64 lowercase hex characters. Never regenerated.
+  local key="$HOME/.local/share/noctalia-storage.key"
+  if [[ ! -e $key ]]; then
+    info "create $key"
+    if (( ! DRY )); then
+      mkdir -p "$(dirname "$key")"
+      (umask 077 && od -An -tx1 -N32 /dev/urandom | tr -d ' \n' > "$key")
+    fi
+  fi
 }
 
 step_services() {
