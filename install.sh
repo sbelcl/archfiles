@@ -129,7 +129,8 @@ step_packages() {
   # Only install what is missing; upgrading is `paru -Syu`'s job (passing
   # installed AUR packages to paru -S would upgrade them as a side effect).
   local missing
-  missing="$(comm -13 <(pacman -Qq | sort) <(listed_packages))"
+  # -T honours "provides", so paru-bin satisfies paru. Exits 127 if any is missing.
+  missing="$(pacman -T $(listed_packages) || true)"
   if [[ -z $missing ]]; then
     info "All listed packages are installed (host: $HOST)"
   else
@@ -140,7 +141,8 @@ step_packages() {
   # Packages that are in no repo and not (correctly) in the AUR. Built when
   # missing or when the installed version differs from the PKGBUILD's.
   local dir name want have tmp
-  while IFS=$'\t' read -r dir name want; do
+  # The list is read on fd 3: on stdin it would swallow pacman's [Y/n] prompts.
+  while IFS=$'\t' read -r -u 3 dir name want; do
     have="$(pacman -Q "$name" 2>/dev/null | cut -d' ' -f2 || true)"
     [[ $have == "$want" ]] && continue
     info "Building $name $want from pkgbuilds/ (installed: ${have:-none})"
@@ -152,7 +154,7 @@ step_packages() {
       (cd "$tmp" && makepkg -si)
       rm -rf "$tmp"
     fi
-  done < <(pkgbuilds)
+  done 3< <(pkgbuilds)
 }
 
 step_etc() {
@@ -285,7 +287,7 @@ step_status() {
   comm -23 <(pacman -Qqe | sort) <(echo "$listed") | sed 's/^/   /'
 
   info "Listed but not installed:"
-  comm -13 <(pacman -Qq | sort) <(echo "$listed") | sed 's/^/   /'
+  { pacman -T $listed || true; } | sed 's/^/   /'
 
   info "pkgbuilds/ packages at a different version than their PKGBUILD:"
   local dir name want have
