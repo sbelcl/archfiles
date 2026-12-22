@@ -1,6 +1,7 @@
 # AUR packages (installed with paru)
-google-chrome
 paru                # AUR helper itself (install.sh bootstraps it)
 herdr-bin           # prebuilt; the source package needs an unpackaged zig
+herdr-app-bin       # Herdr desktop app
+herdr-core-bin      # background server that keeps Herdr sessions running (optional dep of herdr-app)
 localsend-bin
 upscayl

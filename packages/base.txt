@@ -25,7 +25,6 @@ htop
 
 # Network
 networkmanager
-network-manager-applet
 wpa_supplicant
 wireless-regdb
 nmap
@@ -33,7 +32,6 @@ nmap
 # Bluetooth
 bluez
 bluez-utils
-blueman
 
 # Audio
 pipewire-pulse

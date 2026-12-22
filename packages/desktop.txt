@@ -18,4 +18,7 @@ tesseract-data-eng
 tesseract-data-slv
 kitty
 ttf-jetbrains-mono-nerd
+noto-fonts
+noto-fonts-emoji    # emoji in apps and the Noctalia picker
 dolphin             # fallback file manager (SUPER+E is Folio, see overrides.lua)
+
