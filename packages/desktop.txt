@@ -23,4 +23,5 @@ inter-font          # UI font: Noctalia, GTK, fontconfig sans-serif (home/fonts)
 noto-fonts-emoji    # emoji in apps and the Noctalia picker
 noto-fonts-cjk      # Chinese, Japanese, Korean text
 dolphin             # fallback file manager (SUPER+E is Folio, see overrides.lua)
+ksshaskpass         # passphrase dialog for ssh-agent keys (SSH_ASKPASS in home/ssh)
 
