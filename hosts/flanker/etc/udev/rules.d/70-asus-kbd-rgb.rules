@@ -1,0 +1,2 @@
+# Let wheel set the keyboard colour without sudo (~/.local/bin/kbd-rgb).
+ACTION=="add", SUBSYSTEM=="leds", KERNEL=="asus::kbd_backlight", RUN+="/usr/bin/chgrp wheel /sys%p/kbd_rgb_mode", RUN+="/usr/bin/chmod g+w /sys%p/kbd_rgb_mode"

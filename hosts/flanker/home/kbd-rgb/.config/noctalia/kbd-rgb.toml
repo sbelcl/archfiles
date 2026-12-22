@@ -1,0 +1,7 @@
+# Keyboard colour follows the theme: Noctalia writes the primary colour to a
+# file on every theme change, then kbd-rgb sends it to the ASUS keyboard.
+# Needs hosts/flanker/etc/udev/rules.d/70-asus-kbd-rgb.rules for write access.
+[theme.templates.user.kbd_rgb]
+input_path = "~/.config/noctalia/KbdRgb/kbd-rgb.txt"
+output_path = "~/.cache/noctalia/kbd-rgb"
+post_hook = "~/.local/bin/kbd-rgb"

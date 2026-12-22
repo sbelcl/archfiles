@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Set the ASUS keyboard colour. With no argument, use the colour Noctalia's
+# theme template wrote (see ~/.config/noctalia/kbd-rgb.toml).
+#   kbd-rgb            follow the theme
+#   kbd-rgb ff8800     one-off colour (reset on the next theme change)
+set -euo pipefail
+
+dev=/sys/class/leds/asus::kbd_backlight/kbd_rgb_mode
+hex=${1:-$(<"${XDG_CACHE_HOME:-$HOME/.cache}/noctalia/kbd-rgb")}
+hex=${hex#\#}
+hex=${hex//[[:space:]]/}
+
+[[ $hex =~ ^[0-9a-fA-F]{6}$ ]] || { echo "kbd-rgb: not a hex colour: '$hex'" >&2; exit 1; }
+[[ -w $dev ]] || { echo "kbd-rgb: $dev is not writable (udev rule not loaded?)" >&2; exit 1; }
+
+# cmd mode r g b speed: cmd 1 saves it so the colour survives a reboot; mode 0 is static.
+printf '1 0 %d %d %d 0\n' "0x${hex:0:2}" "0x${hex:2:2}" "0x${hex:4:2}" >"$dev"
