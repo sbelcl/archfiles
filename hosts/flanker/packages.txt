@@ -1,0 +1,6 @@
+# flanker: ASUS laptop, AMD Renoir CPU/GPU (drives the screen) + NVIDIA GTX 1660 Ti
+amd-ucode
+sof-firmware
+vulkan-radeon
+nvidia-open
+nvidia-prime        # `prime-run <app>` runs an app on the NVIDIA card

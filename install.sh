@@ -80,6 +80,35 @@ home_packages() {
   return 0
 }
 
+# An encrypted root cannot boot without an encrypt hook, so refuse to install
+# mkinitcpio HOOKS that lack it.
+check_encrypt_hook() {
+  [[ $(lsblk -nso TYPE "$(findmnt -nvo SOURCE /)") == *crypt* ]] || return 0
+  local src dst
+  while IFS=$'\t' read -r src dst; do
+    [[ $dst == /etc/mkinitcpio.conf* ]] || continue
+    if grep -q '^HOOKS=' "$src" && ! grep -q '^HOOKS=.*encrypt' "$src"; then
+      warn "root is encrypted but $src has no encrypt hook: it would not boot. Nothing changed in /etc."
+      return 1
+    fi
+  done < <(etc_files)
+}
+
+# Keep the image we booted from as a second boot menu entry. Skipped when it was
+# rebuilt since boot or another entry is running: then it is not known to work.
+backup_boot_image() {
+  local uki=/boot/EFI/Linux/arch-linux.efi
+  # Captured first: `grep -q` on the pipe would trip pipefail and skip the backup.
+  local status
+  status="$(bootctl status --no-pager 2>/dev/null || true)"
+  [[ $status == *"Current Entry: arch-linux.efi"* ]] || return 0
+  if (( ! DRY )) && [[ -z $(sudo find "$uki" ! -newermt "$(uptime -s)" 2>/dev/null) ]]; then
+    return 0
+  fi
+  info "Backing up the working boot image to arch-linux-prev.efi"
+  run sudo cp "$uki" "${uki%.efi}-prev.efi"
+}
+
 # --- steps ------------------------------------------------------------------
 
 step_packages() {
@@ -128,6 +157,7 @@ step_packages() {
 
 step_etc() {
   info "System files (/etc)"
+  check_encrypt_hook || return 1
   local src dst changed_initramfs=0 changed_units=0 changed_journald=0 changed_sysctl=0
 
   while IFS=$'\t' read -r src dst; do
@@ -186,6 +216,7 @@ step_etc() {
   (( changed_journald )) && run sudo systemctl restart systemd-journald
   (( changed_sysctl )) && run sudo sysctl -q --system
   if (( changed_initramfs )); then
+    backup_boot_image
     info "Rebuilding initramfs/UKI"
     run sudo mkinitcpio -P
   fi

@@ -58,6 +58,18 @@ Per-machine Hyprland settings are in `home/hypr/.config/hypr/hosts/<hostname>.lu
   `install.sh` makes small idempotent edits (see `step_etc`).
 - **Neovim**: LazyVim already works this way (`lua/plugins/*.lua` override LazyVim).
 
+## Boot and login
+
+Boot settings (mkinitcpio hooks, kernel command line, splash) are per host, in
+`hosts/<hostname>/etc/`. On an encrypted machine the hooks **must** include
+`encrypt`; `install.sh` refuses to rebuild the boot image otherwise.
+
+`flanker`: Plymouth asks for the disk password (theme:
+`pkgbuilds/plymouth-theme-omarchy-arch`), then `hyprland-autologin.service` starts
+Hyprland. There is no greeter. If a new boot image fails, hold Space at power-on
+and pick `arch-linux-prev.efi`, the image from before the last rebuild by `install.sh`
+(it stops being useful once the kernel has been upgraded).
+
 ## Firewall
 
 `etc/nftables.conf` drops all incoming traffic except replies, loopback, ICMP and

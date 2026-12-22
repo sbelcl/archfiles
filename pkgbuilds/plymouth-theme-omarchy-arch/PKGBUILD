@@ -1,0 +1,39 @@
+# Omarchy's boot splash (graphical disk password prompt) with the Arch logo.
+# Selected in hosts/<host>/etc/plymouth/plymouthd.conf (Theme=omarchy).
+# To update: change _commit, then `updpkgsums`, bump pkgrel/pkgver.
+
+pkgname=plymouth-theme-omarchy-arch
+pkgver=2026.12.22
+pkgrel=1
+_commit=d69d037444173c6ada50aa0ce821bd15d1da81e4
+pkgdesc="Omarchy's Plymouth theme with the Arch Linux logo"
+arch=('any')
+url='https://github.com/basecamp/omarchy'
+license=('MIT')
+depends=('plymouth')
+_files=(bullet.png entry.png lock.png progress_bar.png progress_box.png omarchy.plymouth omarchy.script)
+_raw="https://raw.githubusercontent.com/basecamp/omarchy/$_commit"
+source=("LICENSE-$pkgver::$_raw/LICENSE")
+for _f in "${_files[@]}"; do
+  source+=("$_f-$pkgver::$_raw/default/plymouth/$_f")
+done
+sha256sums=(
+  '717ba1949502290f8e47688ae2e323acd06c8ca47aec9f7596b15f678c1af4a2'
+  '875ea8297db71415aeef2e03a5ccd67997a13c16f794d4e4929a9d669aaa7327'
+  '494587957a28b0a69c7e1477a535f7a11d9b1790e9b7db7c77ed5fb231dfce4c'
+  '36be04a15773170b656bdadfa129dc14695e296abed3ac62247e23dbf213d836'
+  'f59afaedca8f4b0e310648afb0f34f16a2168c0020fd9135dbb6a7a0fd0d67b4'
+  '71ff80943fc380f02be6ef65301dc1974a640fe0cb1a315aa30be7eb38d0a297'
+  'e53f4c2f1258b85c6a070219eb335c2970bbb56e9b7a57d2f9913af69a35ffbc'
+  '8d3de3ba5ec90a4b9056e9dc7abb2c34138622773f7327184bc1cc56f97c046f'
+)
+
+package() {
+  local dir="$pkgdir/usr/share/plymouth/themes/omarchy" f
+  for f in "${_files[@]}"; do
+    install -Dm644 "$srcdir/$f-$pkgver" "$dir/$f"
+  done
+  # shutdown.png is left out on purpose: the script then shows the logo.
+  install -Dm644 /usr/share/pixmaps/archlinux-logo.png "$dir/logo.png"
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
