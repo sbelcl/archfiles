@@ -17,6 +17,7 @@ plymouth
 man-db
 nano
 git
+openssh             # ssh, ssh-keygen; ssh-agent via services/user.txt
 stow                # deploys home/ into ~
 wget
 usbutils

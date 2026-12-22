@@ -1,0 +1,3 @@
+# systemd --user units to enable on every machine. PipeWire/WirePlumber/xdg-user-dirs
+# are enabled by their packages already. Per-host ones: hosts/<host>/user-services.txt.
+ssh-agent.socket             # starts ssh-agent on first use; SSH_AUTH_SOCK in home/ssh
