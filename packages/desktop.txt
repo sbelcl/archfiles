@@ -2,6 +2,7 @@
 hyprland
 uwsm
 noctalia
+python              # Noctalia template hooks (noctalia-obsidian)
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 xdg-utils
