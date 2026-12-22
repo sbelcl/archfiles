@@ -192,7 +192,7 @@ step_etc() {
     fi
     run sudo install -D -m 644 "$src" "$dst"
     case $dst in
-      /etc/mkinitcpio* | /etc/kernel/cmdline | /etc/plymouth/*) changed_initramfs=1 ;;
+      /etc/mkinitcpio* | /etc/initcpio/* | /etc/kernel/cmdline | /etc/plymouth/*) changed_initramfs=1 ;;
       /etc/systemd/journald.conf.d/*) changed_journald=1 ;;
       /etc/systemd/*) changed_units=1 ;;
       /etc/sysctl.d/*) changed_sysctl=1 ;;

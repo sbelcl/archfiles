@@ -1,0 +1,57 @@
+#!/bin/bash
+# Loads amdgpu in the initramfs *after* the root disk has been found, while the
+# password is being typed, instead of at the start of the initramfs.
+#
+# Why: loading the amdgpu module takes ~4 s of kernel time, and while it runs
+# udev does not report the root disk, so the password prompt waited for it.
+# Without amdgpu in the initramfs at all, the load moved after the unlock and
+# delayed the desktop instead. Here udev is kept from loading amdgpu by its
+# PCI alias (blacklisted inside the initramfs only), and a unit loads it
+# explicitly once the LUKS device exists. dm_crypt is loaded first so the
+# unlock never waits behind amdgpu. The splash runs on simpledrm meanwhile
+# (plymouth.use-simpledrm).
+#
+# Put it after sd-encrypt in HOOKS. Reads the LUKS UUID from rd.luks.name= in
+# /etc/kernel/cmdline.
+
+build() {
+    local uuid dev unit=/usr/lib/systemd/system/amdgpu-late.service
+
+    uuid="$(grep -o 'rd\.luks\.name=[^= ]*' /etc/kernel/cmdline | head -n1 | cut -d= -f2)"
+    if [[ -z $uuid ]]; then
+        warning "amdgpu-late: no rd.luks.name= in /etc/kernel/cmdline; amdgpu will load after the switch to the real root"
+        return 0
+    fi
+    dev="$(systemd-escape -p --suffix=device "/dev/disk/by-uuid/$uuid")"
+
+    add_module amdgpu
+    add_module dm_crypt
+
+    # Only in the image: the real root keeps loading amdgpu by alias as usual.
+    add_dir /etc/modprobe.d
+    printf 'blacklist amdgpu\n' >"$BUILDROOT/etc/modprobe.d/amdgpu-late.conf"
+
+    add_dir /usr/lib/systemd/system
+    cat >"$BUILDROOT$unit" <<EOF
+[Unit]
+Description=Load amdgpu while the disk password is asked
+DefaultDependencies=no
+Wants=$dev
+After=$dev
+Before=initrd.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/modprobe dm_crypt
+ExecStart=/usr/bin/modprobe amdgpu
+EOF
+    add_symlink /usr/lib/systemd/system/initrd.target.wants/amdgpu-late.service "$unit"
+}
+
+help() {
+    cat <<HELPEOF
+Load amdgpu after the LUKS root device appears, so its slow module load
+overlaps the password prompt instead of delaying it.
+HELPEOF
+}
