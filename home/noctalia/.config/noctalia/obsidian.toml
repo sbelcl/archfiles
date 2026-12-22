@@ -1,3 +1,7 @@
+# My Obsidian snippet (Obsidian/obsidian.css: the community template, but the
+# active file-tree item uses on_primary text so it stays readable). Rendered
+# once, then noctalia-obsidian copies it into every vault Obsidian knows about.
 [theme.templates.user.obsidian_extra]
-input_path = "/home/$USER/.config/noctalia/Obsidian/obsidian.css"
-output_path = "/home/$USER/Documents/vault/.obsidian/snippets/noctalia.css"
+input_path = "~/.config/noctalia/Obsidian/obsidian.css"
+output_path = "~/.cache/noctalia/obsidian.css"
+post_hook = "~/.local/bin/noctalia-obsidian"

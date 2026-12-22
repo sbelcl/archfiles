@@ -1,0 +1,43 @@
+#!/usr/bin/python3 -I
+"""Copy the rendered Noctalia snippet into every Obsidian vault and enable it.
+
+Run by Noctalia as the post_hook of the obsidian_extra template (see
+~/.config/noctalia/obsidian.toml). Vaults come from Obsidian's own list, so
+nothing happens on a machine where Obsidian has never run.
+"""
+import json
+import os
+import shutil
+import sys
+
+NAME = "noctalia"
+home = os.path.expanduser("~")
+config = os.environ.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")
+cache = os.environ.get("XDG_CACHE_HOME") or os.path.join(home, ".cache")
+snippet = os.path.join(cache, "noctalia", "obsidian.css")
+
+try:
+    with open(os.path.join(config, "obsidian", "obsidian.json")) as f:
+        vaults = [v["path"] for v in json.load(f).get("vaults", {}).values()]
+except FileNotFoundError:
+    sys.exit(0)  # Obsidian not set up here
+
+for vault in vaults:
+    dot = os.path.join(vault, ".obsidian")
+    if not os.path.isdir(dot):  # vault moved or deleted: don't recreate it
+        continue
+    os.makedirs(os.path.join(dot, "snippets"), exist_ok=True)
+    shutil.copyfile(snippet, os.path.join(dot, "snippets", NAME + ".css"))
+
+    appearance = os.path.join(dot, "appearance.json")
+    try:
+        with open(appearance) as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        data = {}
+    enabled = data.setdefault("enabledCssSnippets", [])
+    if NAME not in enabled:
+        enabled.append(NAME)
+        with open(appearance, "w") as f:
+            json.dump(data, f, indent=2)
+            f.write("\n")
