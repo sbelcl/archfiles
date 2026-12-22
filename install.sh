@@ -71,6 +71,15 @@ etc_files() {
   done
 }
 
+# Stow package dirs shared by all machines, then the ones for this host.
+home_packages() {
+  local dir
+  for dir in "$REPO"/home/*/ "$HOSTDIR"/home/*/; do
+    [[ -d $dir ]] && echo "${dir%/}"
+  done
+  return 0
+}
+
 # --- steps ------------------------------------------------------------------
 
 step_packages() {
@@ -190,23 +199,23 @@ step_home() {
     return 1
   fi
 
-  local pkg rel target
-  for pkg in "$REPO"/home/*/; do
-    pkg="$(basename "$pkg")"
+  local dir pkg rel target
+  for dir in $(home_packages); do
+    pkg="$(basename "$dir")"
     # Move real files out of the way so stow can link (stow refuses to overwrite).
     while read -r rel; do
       target="$HOME/$rel"
-      [[ $(readlink -f "$target") == "$REPO/home/$pkg/$rel" ]] && continue
+      [[ $(readlink -f "$target") == "$dir/$rel" ]] && continue
       if [[ -e $target || -L $target ]]; then
         info "backup ~/$rel -> $BACKUP/$rel"
         (( DRY )) || mkdir -p "$(dirname "$BACKUP/$rel")"
         run mv "$target" "$BACKUP/$rel"
       fi
       info "link ~/$rel"
-    done < <(cd "$REPO/home/$pkg" && find . -type f -printf '%P\n')
+    done < <(cd "$dir" && find . -type f -printf '%P\n')
     # --no-folding: link files, never whole directories, so files that apps
     # generate next to ours (e.g. hypr/noctalia.lua) stay out of the repo.
-    run stow --no-folding -d "$REPO/home" -t "$HOME" -R "$pkg"
+    run stow --no-folding -d "$(dirname "$dir")" -t "$HOME" -R "$pkg"
   done
 }
 
@@ -223,7 +232,7 @@ step_services() {
     if systemctl --user is-enabled -q "$unit" 2>/dev/null; then continue; fi
     info "enable --user $unit"
     run systemctl --user enable "$unit"
-  done < <(read_list "$REPO/services/user.txt")
+  done < <(read_list "$REPO/services/user.txt"; read_list "$HOSTDIR/user-services.txt")
 }
 
 step_status() {
@@ -251,10 +260,10 @@ step_status() {
 
   info "Home files not linked to the repo (an app may have replaced the link):"
   local pkg rel target
-  for pkg in "$REPO"/home/*/; do
+  for pkg in $(home_packages); do
     while read -r rel; do
       target="$HOME/$rel"
-      if [[ ! -L $target || $(readlink -f "$target") != "$pkg$rel" ]]; then
+      if [[ ! -L $target || $(readlink -f "$target") != "$pkg/$rel" ]]; then
         echo "   ~/$rel"
       fi
     done < <(cd "$pkg" && find . -type f -printf '%P\n')

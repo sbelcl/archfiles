@@ -37,7 +37,7 @@ then `./install.sh packages`.
 | `etc/` | System files, mirrors `/etc` | copied with sudo, original kept as `*.archfiles.bak` |
 | `home/<app>/` | One stow package per app, mirrors `~` | symlinked by `stow --no-folding` |
 | `services/*.txt` | systemd units to enable | `systemctl enable` (not started) |
-| `hosts/<hostname>/` | Per-machine packages, services, `etc/` | added on that host only |
+| `hosts/<hostname>/` | Per-machine packages, services, `user-services.txt`, `etc/`, `home/` | added on that host only |
 
 Per-machine Hyprland settings are in `home/hypr/.config/hypr/hosts/<hostname>.lua`.
 
