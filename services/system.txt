@@ -7,7 +7,7 @@ snapper-timeline.timer
 snapper-cleanup.timer
 reflector.timer              # weekly mirror refresh, config in etc/xdg/reflector/
 paccache.timer               # weekly package cache cleanup
-fstrim.timer                 # weekly SSD TRIM (LUKS needs allow-discards, see hosts/*/etc/kernel/cmdline)
+fstrim.timer                 # weekly SSD TRIM (LUKS needs rd.luks.options=discard, see hosts/*/etc/kernel/cmdline)
 plocate-updatedb.timer       # daily index for locate
 fwupd-refresh.timer          # fetches firmware metadata; updates only run via fwupdmgr
 cups.socket                  # printing, starts cupsd on first use

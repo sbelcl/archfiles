@@ -92,6 +92,17 @@ check_encrypt_hook() {
       warn "root is encrypted but $src has no encrypt hook: it would not boot. Nothing changed in /etc."
       return 1
     fi
+    # Each hook reads its own kernel parameter; a mismatch cannot unlock root.
+    local cmdline="$HOSTDIR/etc/kernel/cmdline"
+    [[ -f $cmdline ]] || cmdline=/etc/kernel/cmdline
+    if grep -q '^HOOKS=.*sd-encrypt' "$src" && ! grep -q 'rd\.luks\.' "$cmdline"; then
+      warn "$src uses sd-encrypt but $cmdline has no rd.luks.* parameter: it would not boot. Nothing changed in /etc."
+      return 1
+    fi
+    if grep -qE '^HOOKS=.*[( ]encrypt' "$src" && ! grep -q 'cryptdevice=' "$cmdline"; then
+      warn "$src uses encrypt but $cmdline has no cryptdevice= parameter: it would not boot. Nothing changed in /etc."
+      return 1
+    fi
   done < <(etc_files)
 }
 

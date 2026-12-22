@@ -1,1 +1,1 @@
-cryptdevice=PARTUUID=017d945a-588a-47c9-9bcf-06dfc44cc64f:root:allow-discards root=/dev/mapper/root zswap.enabled=0 rootflags=subvol=@ rw rootfstype=btrfs quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0
+rd.luks.name=95153f12-aada-471f-a93c-5657b6cd9b95=root rd.luks.options=discard root=/dev/mapper/root zswap.enabled=0 rootflags=subvol=@ rw rootfstype=btrfs quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0
