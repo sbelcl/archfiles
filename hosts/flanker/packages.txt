@@ -4,3 +4,6 @@ sof-firmware
 vulkan-radeon
 nvidia-open
 nvidia-prime        # `prime-run <app>` runs an app on the NVIDIA card
+libva-utils         # vainfo: check hardware video decoding
+nvtop               # GPU usage for both cards
+sbctl               # Secure Boot keys and signing (./install.sh secureboot)

@@ -1,0 +1,4 @@
+# tldr pages are downloaded on first use and refreshed weekly.
+[updates]
+auto_update = true
+auto_update_interval_hours = 168

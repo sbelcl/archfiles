@@ -22,7 +22,20 @@ stow                # deploys home/ into ~
 wget
 usbutils
 smartmontools
+nvme-cli            # NVMe health and firmware info
 htop
+fwupd               # firmware updates from LVFS (fwupdmgr)
+man-pages           # Linux and POSIX man pages (man-db only reads them)
+tealdeer            # tldr: short example-based command help
+plocate             # locate: indexed file name search (plocate-updatedb.timer)
+zip
+7zip                # 7z, also opens rar
+
+# Filesystems and devices
+exfatprogs          # exFAT USB sticks and SD cards
+ntfs-3g             # NTFS external disks
+gvfs                # trash, network shares in file managers
+gvfs-mtp            # Android phones over USB
 
 # Network
 networkmanager
@@ -35,9 +48,20 @@ bluez
 bluez-utils
 
 # Audio
+pipewire
 pipewire-pulse
+pipewire-alsa
+pipewire-jack
+libpulse
+gst-plugin-pipewire
 wireplumber
 playerctl
+
+# Printing
+cups
+cups-pk-helper      # lets desktop apps add printers via polkit
+ghostscript         # PDF/PostScript filters
+system-config-printer
 
 # Power
 power-profiles-daemon

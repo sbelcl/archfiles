@@ -21,5 +21,6 @@ ttf-jetbrains-mono-nerd
 noto-fonts
 inter-font          # UI font: Noctalia, GTK, fontconfig sans-serif (home/fonts)
 noto-fonts-emoji    # emoji in apps and the Noctalia picker
+noto-fonts-cjk      # Chinese, Japanese, Korean text
 dolphin             # fallback file manager (SUPER+E is Folio, see overrides.lua)
 
