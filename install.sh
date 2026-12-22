@@ -141,7 +141,7 @@ step_packages() {
 
   # Packages that are in no repo and not (correctly) in the AUR. Built when
   # missing or when the installed version differs from the PKGBUILD's.
-  local dir name want have tmp
+  local dir name want have tmp rebuilt_splash=0
   # The list is read on fd 3: on stdin it would swallow pacman's [Y/n] prompts.
   while IFS=$'\t' read -r -u 3 dir name want; do
     have="$(pacman -Q "$name" 2>/dev/null | cut -d' ' -f2 || true)"
@@ -155,7 +155,15 @@ step_packages() {
       (cd "$tmp" && makepkg -si)
       rm -rf "$tmp"
     fi
+    [[ $name == plymouth-theme-* ]] && rebuilt_splash=1
   done 3< <(pkgbuilds)
+
+  # The splash theme is copied into the boot image, so rebuild it as well.
+  if (( rebuilt_splash )); then
+    backup_boot_image
+    info "Rebuilding initramfs/UKI (new splash theme)"
+    run sudo mkinitcpio -P
+  fi
 }
 
 step_etc() {
