@@ -70,6 +70,15 @@ Hyprland. There is no greeter. If a new boot image fails, hold Space at power-on
 and pick `arch-linux-prev.efi`, the image from before the last rebuild by `install.sh`
 (it stops being useful once the kernel has been upgraded).
 
+## Secure Boot
+
+`./install.sh secureboot` (never part of a normal run) creates sbctl keys, signs the
+UKIs, systemd-boot and fwupd, checks that nothing on the ESP is unsigned, and only
+then enrolls the keys together with Microsoft's (the NVIDIA card's option ROM needs
+them). The firmware must be in Setup Mode. Afterwards turn Secure Boot on in the
+firmware (F2). sbctl's hooks re-sign everything on upgrades; `sudo sbctl verify`
+checks. If a boot ever fails, turning Secure Boot off in the firmware undoes it.
+
 ## Firewall
 
 `etc/nftables.conf` drops all incoming traffic except replies, loopback, ICMP and

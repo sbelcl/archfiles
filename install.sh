@@ -9,6 +9,7 @@
 #   home      symlink home/* into ~ with GNU stow
 #   services  enable the units in services/*.txt
 #   status    show drift: unlisted packages, changed /etc files, broken links
+#   secureboot  (only when named) sbctl keys, signing and key enrollment
 #
 # Safe to run again: packages use --needed, existing files are backed up
 # before being replaced, enabled services are skipped.
@@ -293,6 +294,56 @@ step_services() {
   fi
 }
 
+# Secure Boot with our own keys (plus Microsoft's, which the NVIDIA card's
+# option ROM and firmware updates are signed with). Every boot file is signed
+# and verified *before* the keys are enrolled, so turning Secure Boot on in the
+# firmware afterwards cannot leave an unsigned bootloader or kernel behind.
+# sbctl's pacman and mkinitcpio hooks re-sign them on every upgrade.
+step_secureboot() {
+  info "Secure Boot"
+  if ! command -v sbctl >/dev/null; then
+    warn "sbctl is not installed: add it to hosts/$HOST/packages.txt and run '$0 packages'"
+    return 1
+  fi
+  local status
+  status="$(sudo sbctl status 2>&1 || true)"
+  echo "$status" | sed 's/^/   /'
+
+  # "Installed: ✓" in sbctl status only means /var/lib/sbctl exists, not the keys.
+  if ! sudo test -f /var/lib/sbctl/keys/db/db.key; then
+    info "create Secure Boot keys"
+    run sudo sbctl create-keys
+  fi
+
+  local f
+  for f in /boot/EFI/Linux/arch-linux.efi /boot/EFI/Linux/arch-linux-prev.efi \
+    /boot/EFI/systemd/systemd-bootx64.efi /boot/EFI/BOOT/BOOTX64.EFI; do
+    sudo test -f "$f" && run sudo sbctl sign -s "$f"
+  done
+  # Sources that systemd-boot-update / bootctl and fwupd copy to the ESP: they
+  # use the .signed file when one exists.
+  run sudo sbctl sign -s -o /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed \
+    /usr/lib/systemd/boot/efi/systemd-bootx64.efi
+  if [[ -f /usr/lib/fwupd/efi/fwupdx64.efi ]]; then
+    run sudo sbctl sign -s -o /usr/lib/fwupd/efi/fwupdx64.efi.signed /usr/lib/fwupd/efi/fwupdx64.efi
+  fi
+
+  if (( ! DRY )) && sudo sbctl verify 2>&1 | grep -q '✗'; then
+    sudo sbctl verify
+    warn "some EFI files are unsigned: keys not enrolled"
+    return 1
+  fi
+
+  if [[ $status == *"Setup Mode:"*"Enabled"* ]]; then
+    info "enroll keys (with Microsoft's)"
+    run sudo sbctl enroll-keys --microsoft
+    info "Now reboot into the firmware setup (F2) and turn Secure Boot on."
+    info "If it does not boot: turn Secure Boot off there again, nothing else changes."
+  else
+    info "not in Setup Mode: keys not enrolled (already done, or clear the firmware keys first)"
+  fi
+}
+
 step_status() {
   local listed
   listed="$( (listed_packages; pkgbuilds | cut -f2) | sort -u)"
@@ -334,8 +385,8 @@ steps=()
 for arg in "$@"; do
   case $arg in
     -n | --dry-run) DRY=1 ;;
-    -h | --help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    packages | etc | home | services | status) steps+=("$arg") ;;
+    -h | --help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    packages | etc | home | services | status | secureboot) steps+=("$arg") ;;
     *) warn "unknown argument: $arg"; exit 1 ;;
   esac
 done
