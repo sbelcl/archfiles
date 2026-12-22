@@ -81,6 +81,15 @@ hl.workspace_rule({
   layout       = "scrolling",
 })
 
+-- Noctalia animates its own surfaces; Hyprland's animations on top glitch.
+hl.layer_rule({
+  name    = "noctalia-no-anim",
+  match   = {
+    namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$",
+  },
+  no_anim = true,
+})
+
 -- Thunderbird compose/new message window
 local thunderbirdComposeMatch = {
   class         = "org.mozilla.Thunderbird",
