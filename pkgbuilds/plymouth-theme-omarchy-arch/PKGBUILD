@@ -1,11 +1,11 @@
 # Omarchy's boot splash (graphical disk password prompt) with the Arch logo,
-# recoloured to the wallpaper's red (_logo_color).
+# progress bar, password box and lock recoloured to the wallpaper's red (_accent).
 # Selected in hosts/<host>/etc/plymouth/plymouthd.conf (Theme=omarchy).
 # To update: change _commit, then `updpkgsums`, bump pkgrel/pkgver.
 
 pkgname=plymouth-theme-omarchy-arch
 pkgver=2026.12.22
-pkgrel=2
+pkgrel=3
 _commit=d69d037444173c6ada50aa0ce821bd15d1da81e4
 pkgdesc="Omarchy's Plymouth theme with the Arch Linux logo"
 arch=('any')
@@ -13,7 +13,8 @@ url='https://github.com/basecamp/omarchy'
 license=('MIT')
 depends=('plymouth')
 makedepends=('imagemagick')
-_logo_color='#CA0201'   # bright red of ~/Slike/Wallpapers/Linux01.jpg
+_accent='#CA0201'       # bright red of ~/Slike/Wallpapers/Linux01.jpg: logo, progress bar, password box, lock
+_accent_dim='#4A0B0B'   # empty part of the progress bar
 _files=(bullet.png entry.png lock.png progress_bar.png progress_box.png omarchy.plymouth omarchy.script)
 _raw="https://raw.githubusercontent.com/basecamp/omarchy/$_commit"
 source=("LICENSE-$pkgver::$_raw/LICENSE")
@@ -37,7 +38,13 @@ package() {
     install -Dm644 "$srcdir/$f-$pkgver" "$dir/$f"
   done
   # shutdown.png is left out on purpose: the script then shows the logo.
-  magick /usr/share/pixmaps/archlinux-logo.png -fill "$_logo_color" -colorize 100 "$srcdir/logo.png"
+  magick /usr/share/pixmaps/archlinux-logo.png -fill "$_accent" -colorize 100 "$srcdir/logo.png"
+  magick "$dir/progress_bar.png" -fill "$_accent" -colorize 100 "$dir/progress_bar.png"
+  magick "$dir/progress_box.png" -fill "$_accent_dim" -colorize 100 "$dir/progress_box.png"
+  # The typed dots (bullet.png) stay light, to stand out inside the red box.
+  for f in entry lock; do
+    magick "$dir/$f.png" -fill "$_accent" -colorize 100 "$dir/$f.png"
+  done
   install -Dm644 "$srcdir/logo.png" "$dir/logo.png"
   install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
