@@ -9,5 +9,6 @@ reflector.timer              # weekly mirror refresh, config in etc/xdg/reflecto
 paccache.timer               # weekly package cache cleanup
 smartd.service               # disk health monitoring (stock /etc/smartd.conf)
 nftables.service             # firewall, rules in etc/nftables.conf
+docker.socket                # starts dockerd on first use; containers with restart: then come back at boot
 systemd-boot-update.service  # copies newer systemd-boot to the ESP after systemd upgrades
 hyprland-autologin.service   # from etc/, boots straight into Hyprland on tty1

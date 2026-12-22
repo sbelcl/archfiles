@@ -277,6 +277,12 @@ step_services() {
     info "enable --user $unit"
     run systemctl --user enable "$unit"
   done < <(read_list "$REPO/services/user.txt"; read_list "$HOSTDIR/user-services.txt")
+
+  # Lets docker run without sudo (root-equivalent; takes effect at next login).
+  if getent group docker >/dev/null && ! id -nG "$USER" | grep -qw docker; then
+    info "add $USER to the docker group (log out and back in)"
+    run sudo usermod -aG docker "$USER"
+  fi
 }
 
 step_status() {

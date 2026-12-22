@@ -1,0 +1,7 @@
+# Static table lookup for hostnames.
+# See hosts(5) for details.
+127.0.0.1        localhost
+::1              localhost
+
+# Dev sites behind shared_proxy (~/Projekti/docker-shared)
+127.0.0.1        prosnik.test digitalnisvet.test pma.test mail.test

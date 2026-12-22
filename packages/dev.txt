@@ -9,3 +9,6 @@ fd
 fastfetch
 superfile
 github-cli          # gh: GitHub from the terminal
+docker              # dev sites in ~/Projekti (shared stack: ~/Projekti/docker-shared)
+docker-compose
+docker-buildx       # builds images; the legacy builder is deprecated
