@@ -19,6 +19,7 @@ tesseract-data-slv
 kitty
 ttf-jetbrains-mono-nerd
 noto-fonts
+inter-font          # UI font: Noctalia, GTK, fontconfig sans-serif (home/fonts)
 noto-fonts-emoji    # emoji in apps and the Noctalia picker
 dolphin             # fallback file manager (SUPER+E is Folio, see overrides.lua)
 

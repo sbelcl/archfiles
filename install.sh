@@ -261,6 +261,14 @@ step_home() {
       (umask 077 && od -An -tx1 -N32 /dev/urandom | tr -d ' \n' > "$key")
     fi
   fi
+
+  # GTK apps read their UI font from gsettings, not fontconfig.
+  local font="'Inter 11'"
+  if command -v gsettings >/dev/null &&
+    [[ $(gsettings get org.gnome.desktop.interface font-name) != "$font" ]]; then
+    info "GTK font: $font"
+    run gsettings set org.gnome.desktop.interface font-name "$font"
+  fi
 }
 
 step_services() {
