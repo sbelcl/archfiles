@@ -289,6 +289,17 @@ step_home() {
     info "GTK font: $font"
     run gsettings set org.gnome.desktop.interface font-name "$font"
   fi
+
+  # GTK 3 apps only pick up Noctalia's colours (~/.config/gtk-3.0/noctalia.css)
+  # with adw-gtk3. Noctalia's own GTK hook selects it on the next theme change;
+  # set it here so it applies straight after installing adw-gtk-theme.
+  if command -v gsettings >/dev/null && [[ -d /usr/share/themes/adw-gtk3-dark ]] &&
+    [[ $(gsettings get org.gnome.desktop.interface gtk-theme) != \'adw-gtk3* ]]; then
+    local gtk_theme=adw-gtk3-dark
+    [[ $(gsettings get org.gnome.desktop.interface color-scheme) == "'prefer-light'" ]] && gtk_theme=adw-gtk3
+    info "GTK theme: $gtk_theme"
+    run gsettings set org.gnome.desktop.interface gtk-theme "$gtk_theme"
+  fi
 }
 
 step_services() {

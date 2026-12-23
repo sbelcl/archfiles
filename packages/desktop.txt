@@ -9,6 +9,7 @@ xdg-utils
 qt5-wayland
 qt6-wayland
 qt6ct               # Qt 6 apps use Noctalia's colour scheme (home/qt)
+adw-gtk-theme       # adw-gtk3: GTK 3 theme that takes Noctalia's colours (gtk-3.0/noctalia.css)
 grim
 slurp
 wev
