@@ -73,8 +73,6 @@ local scratchpads = {
   { key = mainMod .. " + O",      name = "notes",   cmd = "obsidian",                              class = "^obsidian$" },
   { key = mainMod .. " + A",      name = "chat",    cmd = "Telegram",                              class = "^org\\.telegram\\.desktop$" },
   { key = mainMod .. " + Escape", name = "monitor", cmd = "kitty --class scratch-monitor -e htop", class = "^scratch-monitor$" },
-  -- Fn + numpad Enter on the ASUS keyboard (calculator icon) sends XF86Calculator.
-  { key = "XF86Calculator",       name = "calc",    cmd = "gnome-calculator",                      class = "^org\\.gnome\\.Calculator$", small = true },
 }
 
 for _, s in ipairs(scratchpads) do
@@ -89,15 +87,17 @@ for _, s in ipairs(scratchpads) do
     float     = true,
     center    = true,
   })
-  if not s.small then
-    hl.window_rule({
-      name  = "scratch-" .. s.name .. "-size",
-      match = { class = s.class },
-      size  = { "monitor_w * 0.7", "monitor_h * 0.7" },
-    })
-  end
+  hl.window_rule({
+    name  = "scratch-" .. s.name .. "-size",
+    match = { class = s.class },
+    size  = { "monitor_w * 0.7", "monitor_h * 0.7" },
+  })
   hl.bind(s.key, hl.dsp.workspace.toggle_special(s.name))
 end
+
+-- Calculator key (Fn + numpad Enter on the ASUS keyboard sends XF86Calculator):
+-- Noctalia's launcher in calculator mode (libqalculate; Enter copies the result).
+hl.bind("XF86Calculator", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher '/calc '"))
 
 -- Scrolling layout controls. These only apply on workspaces using layout = "scrolling".
 hl.bind(mainMod .. " + CTRL + left", hl.dsp.layout("swapcol l"))
