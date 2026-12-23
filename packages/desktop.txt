@@ -8,6 +8,7 @@ xdg-desktop-portal-gtk
 xdg-utils
 qt5-wayland
 qt6-wayland
+qt6ct               # Qt 6 apps use Noctalia's colour scheme (home/qt)
 grim
 slurp
 wev
