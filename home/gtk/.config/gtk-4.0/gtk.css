@@ -1,0 +1,9 @@
+@import url("noctalia.css");
+
+/* Kept by archfiles (home/gtk). Noctalia only adds the import above when it is
+ * missing, so it leaves this file alone.
+ * Destructive buttons ("Delete", "Remove") in a clear red: Noctalia's error
+ * colour is a pale pink in dark themes, which reads as a neutral button. */
+@define-color destructive_bg_color #c01c28;
+@define-color destructive_fg_color #ffffff;
+@define-color destructive_color #ff7b63;
