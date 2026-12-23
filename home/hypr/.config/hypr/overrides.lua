@@ -65,6 +65,40 @@ hl.bind("Print", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
 hl.unbind(mainMod .. " + E")
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("folio"))
 
+-- Scratchpads: each app has its own special workspace. The key shows or hides
+-- it over the current workspace; on first use the app is started. SUPER+S
+-- (special:magic, shipped default) stays for parking any window.
+local scratchpads = {
+  { key = mainMod .. " + T",      name = "term",    cmd = "kitty --class scratch-term",            class = "^scratch-term$" },
+  { key = mainMod .. " + O",      name = "notes",   cmd = "obsidian",                              class = "^obsidian$" },
+  { key = mainMod .. " + A",      name = "chat",    cmd = "Telegram",                              class = "^org\\.telegram\\.desktop$" },
+  { key = mainMod .. " + Escape", name = "monitor", cmd = "kitty --class scratch-monitor -e htop", class = "^scratch-monitor$" },
+  -- Fn + numpad Enter on the ASUS keyboard (calculator icon) sends XF86Calculator.
+  { key = "XF86Calculator",       name = "calc",    cmd = "gnome-calculator",                      class = "^org\\.gnome\\.Calculator$", small = true },
+}
+
+for _, s in ipairs(scratchpads) do
+  hl.workspace_rule({
+    workspace        = "special:" .. s.name,
+    on_created_empty = s.cmd,
+  })
+  hl.window_rule({
+    name      = "scratch-" .. s.name,
+    match     = { class = s.class },
+    workspace = "special:" .. s.name,
+    float     = true,
+    center    = true,
+  })
+  if not s.small then
+    hl.window_rule({
+      name  = "scratch-" .. s.name .. "-size",
+      match = { class = s.class },
+      size  = { "monitor_w * 0.7", "monitor_h * 0.7" },
+    })
+  end
+  hl.bind(s.key, hl.dsp.workspace.toggle_special(s.name))
+end
+
 -- Scrolling layout controls. These only apply on workspaces using layout = "scrolling".
 hl.bind(mainMod .. " + CTRL + left", hl.dsp.layout("swapcol l"))
 hl.bind(mainMod .. " + CTRL + right", hl.dsp.layout("swapcol r"))

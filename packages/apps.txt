@@ -4,6 +4,7 @@ thunderbird
 telegram-desktop
 discord
 obsidian
+gnome-calculator    # calculator scratchpad (Fn + numpad Enter, see hypr overrides.lua)
 gimp
 inkscape
 audacity
