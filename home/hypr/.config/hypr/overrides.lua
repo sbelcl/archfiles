@@ -75,11 +75,9 @@ local scratchpads = {
   { key = mainMod .. " + Escape", name = "monitor", cmd = "kitty --class scratch-monitor -e htop", class = "^scratch-monitor$" },
 }
 
+local scratchCmds = {}
 for _, s in ipairs(scratchpads) do
-  hl.workspace_rule({
-    workspace        = "special:" .. s.name,
-    on_created_empty = s.cmd,
-  })
+  scratchCmds["special:" .. s.name] = s.cmd
   hl.window_rule({
     name      = "scratch-" .. s.name,
     match     = { class = s.class },
@@ -94,6 +92,14 @@ for _, s in ipairs(scratchpads) do
   })
   hl.bind(s.key, hl.dsp.workspace.toggle_special(s.name))
 end
+
+-- Start the app when its scratchpad workspace is created empty (first use).
+hl.on("workspace.created", function(ws)
+  local cmd = ws and scratchCmds[ws.name]
+  if cmd and ws.is_empty then
+    hl.exec_cmd(cmd)
+  end
+end)
 
 -- Calculator key (Fn + numpad Enter on the ASUS keyboard sends XF86Calculator):
 -- Noctalia's launcher in calculator mode (libqalculate; Enter copies the result).
