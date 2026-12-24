@@ -123,8 +123,18 @@ backup_boot_image() {
 
 # --- steps ------------------------------------------------------------------
 
+# Steam and lib32-* packages come from [multilib], off in the stock pacman.conf.
+enable_multilib() {
+  listed_packages | grep -qE '^(steam|lib32-.*)$' || return 0
+  grep -q '^\[multilib\]' /etc/pacman.conf && return 0
+  info "pacman.conf: enable [multilib]"
+  run sudo sed -i '/^#\[multilib\]$/{s/^#//;n;s/^#//}' /etc/pacman.conf
+  run sudo pacman -Syu  # never -Sy alone: installing after it is a partial upgrade
+}
+
 step_packages() {
   info "Packages"
+  enable_multilib
   if ! command -v paru >/dev/null; then
     info "Installing paru"
     run sudo pacman -S --needed --noconfirm base-devel git

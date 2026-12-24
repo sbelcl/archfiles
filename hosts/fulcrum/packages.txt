@@ -1,0 +1,17 @@
+# fulcrum: gaming desktop, AMD CPU + NVIDIA GPU
+amd-ucode
+nvidia-open
+lib32-nvidia-utils  # 32-bit OpenGL/Vulkan for Steam and Proton (multilib)
+libva-nvidia-driver # hardware video decoding on NVIDIA (LIBVA_DRIVER_NAME in hypr/hosts/fulcrum.lua)
+nvtop               # GPU usage
+
+# Gaming (multilib, enabled by install.sh)
+steam
+gamemode            # `gamemoderun %command%` in a game's Steam launch options
+lib32-gamemode
+mangohud            # FPS/frametime overlay: `mangohud %command%`
+lib32-mangohud
+gamescope           # micro-compositor for games that misbehave under Hyprland
+
+# Local LLMs
+ollama-cuda         # ollama with NVIDIA GPU offload; models in /var/lib/ollama

@@ -28,6 +28,18 @@ rebuilds one whenever its PKGBUILD's version differs from the installed one.
 To update one, bump `pkgver` (reset `pkgrel=1`), run `updpkgsums` in its folder,
 then `./install.sh packages`.
 
+## Machines
+
+| Host | Hardware | Extras |
+|---|---|---|
+| `flanker` | ASUS TUF A15 laptop, AMD + NVIDIA, LUKS | keyboard RGB, Secure Boot |
+| `felon` | MacBook, Intel | FacetimeHD webcam, Thunderbolt |
+| `fulcrum` | Gaming desktop, AMD + NVIDIA | Steam, gamemode, MangoHud, gamescope, ollama (CUDA) |
+
+The host is read from `/etc/hostname`; `ARCHFILES_HOST=<name>` overrides it.
+Steam and `lib32-*` packages need `[multilib]`: `install.sh` turns it on in
+`pacman.conf` when a host lists any of them.
+
 ## Layout
 
 | Path | What | How it is applied |
