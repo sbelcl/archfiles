@@ -13,6 +13,6 @@ fwupd-refresh.timer          # fetches firmware metadata; updates only run via f
 cups.socket                  # printing, starts cupsd on first use
 smartd.service               # disk health monitoring (stock /etc/smartd.conf)
 nftables.service             # firewall, rules in etc/nftables.conf
-docker.socket                # starts dockerd on first use; containers with restart: then come back at boot
+docker.service               # at boot, so containers with restart: unless-stopped (dev sites, ~/Projekti/docker-shared) are up without running docker first
 systemd-boot-update.service  # copies newer systemd-boot to the ESP after systemd upgrades
 hyprland-autologin.service   # from etc/, boots straight into Hyprland on tty1
